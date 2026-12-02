@@ -302,7 +302,7 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
           (v) => set('bundleEquipment', v),
           t('rbs.resource.edit.bundle_equipment.hint', {
             defaultValue:
-              "Quand quelqu'un réserve cette salle, le matériel mobile qui y est rangé (vidéoprojecteur, chariot d'ordinateurs…) est réservé en même temps, sur le même créneau. Le matériel garde son propre calendrier : s'il est déjà pris sur ce créneau, la réservation de la salle est refusée et le message nomme le matériel. Un matériel marqué indisponible est ignoré. Ne s'applique pas aux réservations périodiques.",
+              "Réserver cette salle réserve aussi le matériel mobile qui y est rangé (vidéoprojecteur, chariot d'ordinateurs…), sur le même créneau. Un matériel indisponible est ignoré. Ne s'applique pas aux réservations périodiques.",
           }),
         )}
 
@@ -311,14 +311,14 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
         // Exemple : chariot de 15 ordinateurs rangé en salle info 2 → réserver la salle le mardi 8 h-10 h réserve aussi le chariot.
         <div data-bundle-link className="my-8" style={{ border: '1px solid #d9d9d9', borderRadius: 6, padding: 12 }}>
           <strong>{t('rbs.resource.edit.bundle_equipment.link.title', { defaultValue: "Comment indiquer le matériel rangé dans cette salle" })}</strong>
-          {hint(t('rbs.resource.edit.bundle_equipment.link.how', { defaultValue: "Le lieu de rangement se renseigne depuis la fiche du matériel : ouvrez (ou créez) une ressource cochée « Cette ressource est du matériel mobile, pas une salle », puis choisissez cette salle dans « Salle(s) où ce matériel est rangé »." }))}
-          {hint(t('rbs.resource.edit.bundle_equipment.link.example', { defaultValue: "Exemple : un chariot de 15 ordinateurs est rangé en salle info 2. Réserver la salle info 2 le mardi de 8 h à 10 h réserve aussi le chariot. Le chariot garde son propre calendrier : réservable seul quand il est libre ; s'il est déjà pris sur ce créneau, la réservation de la salle est refusée et le message le nomme. Un matériel rangé dans deux salles va au premier arrivé sur le créneau : l'autre réservation est refusée." }))}
+          {hint(t('rbs.resource.edit.bundle_equipment.link.how', { defaultValue: "Depuis la fiche du matériel : cochez « Cette ressource est du matériel mobile, pas une salle », puis choisissez cette salle dans « Salle(s) où ce matériel est rangé »." }))}
+          {hint(t('rbs.resource.edit.bundle_equipment.link.example', { defaultValue: "Exemple : un chariot de 15 ordinateurs est rangé en salle info 2. Réserver la salle info 2 le mardi de 8 h à 10 h réserve aussi le chariot. Si le chariot est déjà pris à ce moment-là, la réservation de la salle est refusée et le chariot est nommé." }))}
           <div className="mt-12">
             <strong>{t('rbs.resource.edit.bundle_equipment.list.title', { defaultValue: "Matériel rangé dans cette salle" })}</strong>
             {!editing ? (
-              hint(t('rbs.resource.edit.bundle_equipment.list.new', { defaultValue: "Une fois la salle enregistrée, indiquez-y le matériel rangé depuis la fiche de chaque matériel." }))
+              hint(t('rbs.resource.edit.bundle_equipment.list.new', { defaultValue: "Une fois la salle enregistrée, indiquez le matériel rangé depuis la fiche de chaque matériel." }))
             ) : current.isLoading ? null : (current.data ?? []).length === 0 ? (
-              <div data-bundle-empty>{hint(t('rbs.resource.edit.bundle_equipment.list.empty', { defaultValue: "Aucun matériel rangé ici pour le moment. Ouvrez la fiche d'un matériel mobile et choisissez cette salle comme lieu de rangement pour qu'il soit réservé avec elle." }))}</div>
+              <div data-bundle-empty>{hint(t('rbs.resource.edit.bundle_equipment.list.empty', { defaultValue: "Aucun matériel rangé ici. Depuis la fiche d'un matériel mobile, choisissez cette salle pour qu'il soit réservé avec elle." }))}</div>
             ) : (
               <>
                 <ul data-bundle-list className="my-8">
@@ -329,7 +329,7 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
                 {hint(
                   values.bundleEquipment
                     ? t('rbs.resource.edit.bundle_equipment.list.on', { defaultValue: "Ce matériel sera réservé en même temps que la salle." })
-                    : t('rbs.resource.edit.bundle_equipment.list.off', { defaultValue: "La case ci-dessus est décochée : ce matériel est seulement indiqué comme rangé dans la salle, il n'est pas réservé avec elle." }),
+                    : t('rbs.resource.edit.bundle_equipment.list.off', { defaultValue: "Case décochée : ce matériel est seulement indiqué comme rangé ici, il n'est pas réservé avec la salle." }),
                 )}
               </>
             )}
@@ -381,7 +381,7 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
         row(
           t('rbs.resource.edit.assignment.label', { defaultValue: "Salle(s) où ce matériel est rangé" }),
           <div data-assignments>
-            {hint(t('rbs.resource.edit.assignment.hint', { defaultValue: "Indiquez dans quelle(s) salle(s) ce matériel est rangé. Si la salle a la case « Réserver aussi le matériel rangé dans cette salle » cochée, réserver la salle réserve aussi ce matériel. Exemple : le chariot de 15 ordinateurs est rangé en salle info 2 ; réserver la salle info 2 le mardi de 8 h à 10 h réserve aussi le chariot. Le chariot garde son propre calendrier : on peut le réserver seul quand il est libre. Sans la case, l'indication sert seulement à retrouver le matériel." }))}
+            {hint(t('rbs.resource.edit.assignment.hint', { defaultValue: "Indiquez où ce matériel est rangé. Si la salle a la case « Réserver aussi le matériel rangé dans cette salle » cochée, réserver la salle le réserve aussi. Il reste réservable seul quand il est libre. Rangé dans deux salles, il va à la première réservation sur le créneau." }))}
             {!editing ? (
               hint(t('rbs.resource.edit.assignment.blocked.new', { defaultValue: 'Disponible après le premier enregistrement de cette fiche.' }))
             ) : (

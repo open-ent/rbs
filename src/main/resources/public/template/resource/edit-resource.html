@@ -185,8 +185,8 @@
 
 		<!-- Lieu de rangement (matériel mobile uniquement) : uniquement disponible après le premier
 		     enregistrement (resourceId requis, cf. loadAssignments/saveAssignments). Purement
-		     informatif, n'impacte jamais les réservations — cf. mémoire
-		     rbs-affectation-materiel-mobile-salle. -->
+		     informatif tant que la case « Réserver aussi le matériel rangé dans cette salle » est décochée sur la salle ;
+		     cochée, réserver la salle réserve aussi ce matériel (réservation groupée). -->
 		<div class="row" ng-if="editedResource.is_mobile">
 			<label class="three cell"><i18n>rbs.resource.edit.assignment.label</i18n></label>
 			<div class="nine cell">
