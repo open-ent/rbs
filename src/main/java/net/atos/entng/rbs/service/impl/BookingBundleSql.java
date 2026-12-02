@@ -85,10 +85,19 @@ final class BookingBundleSql {
 	 * modifiée (conflit de salle), les filles sont inchangées donc alignées : rien n'est levé.
 	 */
 	static String guardChildrenFollowed(Object bookingId) {
+		// Le bloc DO n'accepte pas de paramètre : l'identifiant y est écrit en clair, donc exigé numérique. Un
+		// identifiant non numérique (ex. « abc » dans l'URL) ne doit pas lever d'exception ici : la modification
+		// elle-même est refusée par sa requête paramétrée, la garde devient alors sans effet.
+		final long id;
+		try {
+			id = Long.parseLong(String.valueOf(bookingId));
+		} catch (NumberFormatException e) {
+			return "SELECT 1";
+		}
 		return "DO $$ DECLARE missing TEXT; BEGIN"
 				+ " SELECT string_agg(DISTINCT e.name, ', ') INTO missing"
 				+ " FROM rbs.booking c INNER JOIN rbs.booking p ON p.id = c.bundle_parent_id INNER JOIN rbs.resource e ON e.id = c.resource_id"
-				+ " WHERE p.id = " + Long.parseLong(String.valueOf(bookingId))
+				+ " WHERE p.id = " + id
 				+ " AND (c.start_date <> p.start_date OR c.end_date <> p.end_date);"
 				+ " IF missing IS NOT NULL THEN RAISE EXCEPTION '" + UNAVAILABLE_MARKER + ":%', missing; END IF;"
 				+ " END $$";

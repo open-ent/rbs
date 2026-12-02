@@ -60,6 +60,13 @@ public class BookingBundleSqlTest {
     }
 
     @Test
+    public void laGardeDeModificationIgnoreUnIdentifiantNonNumerique() throws Exception {
+        // Ex. : « abc » dans l'URL ne doit ni lever d'exception ni s'injecter dans le bloc DO.
+        String g = (String) call("guardChildrenFollowed", new Class<?>[]{Object.class}, "5; DROP TABLE rbs.booking");
+        assertEquals("SELECT 1", g);
+    }
+
+    @Test
     public void laGardeDeModificationRefuseUneFilleResteeSurLAncienCreneau() throws Exception {
         String g = (String) call("guardChildrenFollowed", new Class<?>[]{Object.class}, 5L);
         assertTrue(g.contains("p.id = 5"));
