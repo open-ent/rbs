@@ -83,7 +83,7 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
     }
   };
 
-  // ── Affectations (matériel mobile) ────────────────────────────────────────────────────────────────────
+  // ── Lieu de rangement (matériel mobile) ────────────────────────────────────────────────────────────────────
   const candidates = useQuery({ queryKey: ['rbs', 'assign-candidates', type.school_id, resource?.id], queryFn: () => api.getAssignmentCandidates(type.school_id, resource!.id), enabled: editing && values.isMobile });
   const current = useQuery({ queryKey: ['rbs', 'assignments', resource?.id], queryFn: () => api.getAssignments(resource!.id), enabled: editing });
   const [assigned, setAssigned] = useState<AssignedResource[] | null>(null);
@@ -95,7 +95,7 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
       await api.setAssignments(resource!.id, list.map((r) => r.id));
       setSideError('');
     } catch {
-      setSideError(t('rbs.resource.edit.assignment.save.error', { defaultValue: "Impossible d'enregistrer l'affectation de cette ressource" }));
+      setSideError(t('rbs.resource.edit.assignment.save.error', { defaultValue: "Impossible d'enregistrer le lieu de rangement de cette ressource" }));
     }
   };
 
@@ -297,28 +297,28 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
       {!values.isMobile &&
         check(
           'rbs-rf-bundle',
-          t('rbs.resource.edit.bundle_equipment.label', { defaultValue: 'Réserver aussi le matériel affecté à cette salle' }),
+          t('rbs.resource.edit.bundle_equipment.label', { defaultValue: "Réserver aussi le matériel rangé dans cette salle" }),
           values.bundleEquipment,
           (v) => set('bundleEquipment', v),
           t('rbs.resource.edit.bundle_equipment.hint', {
             defaultValue:
-              "Quand quelqu'un réserve cette salle, le matériel mobile qui lui est affecté (vidéoprojecteur, chariot d'ordinateurs…) est réservé en même temps, sur le même créneau. Un matériel marqué indisponible est ignoré. Ne s'applique pas aux réservations périodiques.",
+              "Quand quelqu'un réserve cette salle, le matériel mobile qui y est rangé (vidéoprojecteur, chariot d'ordinateurs…) est réservé en même temps, sur le même créneau. Le matériel garde son propre calendrier : s'il est déjà pris sur ce créneau, la réservation de la salle est refusée et le message nomme le matériel. Un matériel marqué indisponible est ignoré. Ne s'applique pas aux réservations périodiques.",
           }),
         )}
 
       {!values.isMobile && (
-        // Lien entre les écrans : la case ci-dessus se règle ici, le matériel se rattache depuis SA fiche.
-        // Exemple : salle 12 + 2 vidéoprojecteurs rattachés → réserver la salle le mardi 8 h-10 h réserve les deux.
+        // Lien entre les écrans : la case ci-dessus se règle ici, le lieu de rangement se renseigne depuis la fiche du MATÉRIEL.
+        // Exemple : chariot de 15 ordinateurs rangé en salle info 2 → réserver la salle le mardi 8 h-10 h réserve aussi le chariot.
         <div data-bundle-link className="my-8" style={{ border: '1px solid #d9d9d9', borderRadius: 6, padding: 12 }}>
-          <strong>{t('rbs.resource.edit.bundle_equipment.link.title', { defaultValue: 'Comment rattacher du matériel à cette salle' })}</strong>
-          {hint(t('rbs.resource.edit.bundle_equipment.link.how', { defaultValue: 'Le matériel se rattache depuis sa propre fiche : ouvrez (ou créez) une ressource cochée « Cette ressource est du matériel mobile, pas une salle », puis choisissez cette salle dans « Salle(s) où se trouve habituellement ce matériel ».' }))}
-          {hint(t('rbs.resource.edit.bundle_equipment.link.example', { defaultValue: "Exemple : la salle 12 a deux vidéoprojecteurs rattachés. Réserver la salle 12 le mardi de 8 h à 10 h réserve aussi les deux. Si l'un d'eux est déjà pris sur ce créneau, la réservation de la salle est refusée et le message nomme le matériel en cause." }))}
+          <strong>{t('rbs.resource.edit.bundle_equipment.link.title', { defaultValue: "Comment indiquer le matériel rangé dans cette salle" })}</strong>
+          {hint(t('rbs.resource.edit.bundle_equipment.link.how', { defaultValue: "Le lieu de rangement se renseigne depuis la fiche du matériel : ouvrez (ou créez) une ressource cochée « Cette ressource est du matériel mobile, pas une salle », puis choisissez cette salle dans « Salle(s) où ce matériel est rangé »." }))}
+          {hint(t('rbs.resource.edit.bundle_equipment.link.example', { defaultValue: "Exemple : un chariot de 15 ordinateurs est rangé en salle info 2. Réserver la salle info 2 le mardi de 8 h à 10 h réserve aussi le chariot. Le chariot garde son propre calendrier : réservable seul quand il est libre ; s'il est déjà pris sur ce créneau, la réservation de la salle est refusée et le message le nomme. Un matériel rangé dans deux salles va au premier arrivé sur le créneau : l'autre réservation est refusée." }))}
           <div className="mt-12">
-            <strong>{t('rbs.resource.edit.bundle_equipment.list.title', { defaultValue: 'Matériel rattaché à cette salle' })}</strong>
+            <strong>{t('rbs.resource.edit.bundle_equipment.list.title', { defaultValue: "Matériel rangé dans cette salle" })}</strong>
             {!editing ? (
-              hint(t('rbs.resource.edit.bundle_equipment.list.new', { defaultValue: "Une fois la salle enregistrée, rattachez-y du matériel depuis la fiche de chaque matériel." }))
+              hint(t('rbs.resource.edit.bundle_equipment.list.new', { defaultValue: "Une fois la salle enregistrée, indiquez-y le matériel rangé depuis la fiche de chaque matériel." }))
             ) : current.isLoading ? null : (current.data ?? []).length === 0 ? (
-              <div data-bundle-empty>{hint(t('rbs.resource.edit.bundle_equipment.list.empty', { defaultValue: "Aucun matériel rattaché pour le moment. Ouvrez la fiche d'un matériel mobile et choisissez cette salle pour qu'il soit réservé avec elle." }))}</div>
+              <div data-bundle-empty>{hint(t('rbs.resource.edit.bundle_equipment.list.empty', { defaultValue: "Aucun matériel rangé ici pour le moment. Ouvrez la fiche d'un matériel mobile et choisissez cette salle comme lieu de rangement pour qu'il soit réservé avec elle." }))}</div>
             ) : (
               <>
                 <ul data-bundle-list className="my-8">
@@ -328,8 +328,8 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
                 </ul>
                 {hint(
                   values.bundleEquipment
-                    ? t('rbs.resource.edit.bundle_equipment.list.on', { defaultValue: 'Ce matériel sera réservé en même temps que la salle.' })
-                    : t('rbs.resource.edit.bundle_equipment.list.off', { defaultValue: "La case ci-dessus est décochée : ce matériel est seulement indiqué comme se trouvant dans la salle, il n'est pas réservé avec elle." }),
+                    ? t('rbs.resource.edit.bundle_equipment.list.on', { defaultValue: "Ce matériel sera réservé en même temps que la salle." })
+                    : t('rbs.resource.edit.bundle_equipment.list.off', { defaultValue: "La case ci-dessus est décochée : ce matériel est seulement indiqué comme rangé dans la salle, il n'est pas réservé avec elle." }),
                 )}
               </>
             )}
@@ -379,19 +379,19 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
 
       {values.isMobile &&
         row(
-          t('rbs.resource.edit.assignment.label', { defaultValue: 'Salle(s) où se trouve habituellement ce matériel' }),
+          t('rbs.resource.edit.assignment.label', { defaultValue: "Salle(s) où ce matériel est rangé" }),
           <div data-assignments>
-            {hint(t('rbs.resource.edit.assignment.hint', { defaultValue: "Indiquez dans quelle(s) salle(s) se trouve habituellement ce matériel. Si la fiche de la salle a la case « Réserver aussi le matériel affecté à cette salle » cochée, ce matériel est réservé en même temps que la salle. Exemple : le vidéoprojecteur 1 est affecté à la salle 12 ; réserver la salle 12 le mardi de 8 h à 10 h réserve aussi le vidéoprojecteur 1. Sans cette case, l'affectation reste une simple indication pour retrouver le matériel." }))}
+            {hint(t('rbs.resource.edit.assignment.hint', { defaultValue: "Indiquez dans quelle(s) salle(s) ce matériel est rangé. Si la salle a la case « Réserver aussi le matériel rangé dans cette salle » cochée, réserver la salle réserve aussi ce matériel. Exemple : le chariot de 15 ordinateurs est rangé en salle info 2 ; réserver la salle info 2 le mardi de 8 h à 10 h réserve aussi le chariot. Le chariot garde son propre calendrier : on peut le réserver seul quand il est libre. Sans la case, l'indication sert seulement à retrouver le matériel." }))}
             {!editing ? (
               hint(t('rbs.resource.edit.assignment.blocked.new', { defaultValue: 'Disponible après le premier enregistrement de cette fiche.' }))
             ) : (
               <>
-                <select aria-label={t('rbs.resource.edit.assignment.label', { defaultValue: 'Affectation' })} className="form-select my-8" value={assignPick} onChange={(e) => {
+                <select aria-label={t('rbs.resource.edit.assignment.label', { defaultValue: "Salle(s) où ce matériel est rangé" })} className="form-select my-8" value={assignPick} onChange={(e) => {
                   const found = unusedCandidates.find((r) => r.id === Number(e.target.value));
                   if (found) void persistAssignments([...assignments, found]);
                   setAssignPick('');
                 }}>
-                  <option value="">{t('rbs.resource.edit.assignment.choose', { defaultValue: 'Affecter à une salle...' })}</option>
+                  <option value="">{t('rbs.resource.edit.assignment.choose', { defaultValue: "Choisir une salle de rangement..." })}</option>
                   {unusedCandidates.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.name}
@@ -403,14 +403,14 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
                     <button key={r.id} type="button" className="btn btn-secondary btn-sm" onClick={() => void persistAssignments(assignments.filter((x) => x.id !== r.id))}>
                       {r.name} —{' '}
                       {r.bundle_equipment
-                        ? t('rbs.resource.edit.assignment.bundle.on', { defaultValue: 'réservé avec la salle' })
-                        : t('rbs.resource.edit.assignment.bundle.off', { defaultValue: 'simple indication (case décochée sur la salle)' })}{' '}
+                        ? t('rbs.resource.edit.assignment.bundle.on', { defaultValue: "réservé avec la salle" })
+                        : t('rbs.resource.edit.assignment.bundle.off', { defaultValue: "simple indication (case décochée sur la salle)" })}{' '}
                       ✕
                     </button>
                   ))}
                 </div>
                 {assignments.some((r) => !r.bundle_equipment) &&
-                  hint(t('rbs.resource.edit.assignment.bundle.help', { defaultValue: "Pour qu'un matériel soit réservé avec sa salle, ouvrez la fiche de la salle et cochez « Réserver aussi le matériel affecté à cette salle »." }))}
+                  hint(t('rbs.resource.edit.assignment.bundle.help', { defaultValue: "Pour qu'un matériel soit réservé avec sa salle de rangement, ouvrez la fiche de la salle et cochez « Réserver aussi le matériel rangé dans cette salle »." }))}
               </>
             )}
           </div>,

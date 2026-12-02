@@ -110,7 +110,7 @@ export interface ResourceValues {
   quantity: number;
   isMobile: boolean;
   requiresKey: boolean;
-  /** Salle : réserver aussi le matériel affecté. Ex. : salle 12 + 2 vidéoprojecteurs affectés. */
+  /** Salle : réserver aussi le matériel rangé dans la salle. Ex. : chariot de 15 ordinateurs rangé en salle info 2. */
   bundleEquipment: boolean;
   capacity: string;
   color: string;

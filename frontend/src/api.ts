@@ -38,7 +38,7 @@ export interface Resource {
   /** Matériel mobile (chariot, vidéoprojecteur) plutôt qu'une salle fixe. */
   is_mobile?: boolean;
   requires_key?: boolean;
-  /** Salle : réserver aussi le matériel mobile affecté (désactivée par défaut). */
+  /** Salle : réserver aussi le matériel mobile rangé dans la salle (désactivée par défaut). */
   bundle_equipment?: boolean;
   equipment?: Equipment[] | null;
   shared?: ShareEntry[];
@@ -148,7 +148,7 @@ export interface ResourceInput {
   capacity?: number | null;
   is_mobile?: boolean;
   requires_key?: boolean;
-  /** Salle : réserver aussi le matériel mobile affecté (désactivée par défaut). */
+  /** Salle : réserver aussi le matériel mobile rangé dans la salle (désactivée par défaut). */
   bundle_equipment?: boolean;
   equipmentIds?: number[];
 }
@@ -475,14 +475,14 @@ export const setResourceEquipment = async (resourceId: number, equipmentIds: num
   await jsonStrict<unknown>(await fetch(`/rbs/resource/${resourceId}/equipment`, { ...base, method: 'PUT', headers: { ...jsonHeaders, ...xsrfHeader() }, body: JSON.stringify({ equipmentIds }) }));
 };
 
-/** Ressource désignée dans une affectation (matériel mobile ↔ salle) : identifiant et nom suffisent. */
+/** Ressource désignée dans un lieu de rangement (matériel mobile ↔ salle) : identifiant et nom suffisent. */
 export interface AssignedResource {
   id: number;
   name: string;
-  /** Option « Réserver aussi le matériel affecté » de la salle (renvoyée par l'API pour chaque ressource liée). */
+  /** Option « Réserver aussi le matériel rangé dans cette salle » de la salle (renvoyée par l'API pour chaque ressource liée). */
   bundle_equipment?: boolean;
 }
-/** Salles de l'établissement où un matériel mobile peut être affecté (le matériel lui-même exclu). */
+/** Salles de l'établissement où un matériel mobile peut être rangé (le matériel lui-même exclu). */
 export const getAssignmentCandidates = async (schoolId: string, excludeResourceId: number): Promise<AssignedResource[]> =>
   (await json<AssignedResource[]>(await fetch(`/rbs/resources/candidates/${schoolId}/${excludeResourceId}`, base))) ?? [];
 export const getAssignments = async (resourceId: number): Promise<AssignedResource[]> => (await json<AssignedResource[]>(await fetch(`/rbs/resource/${resourceId}/assignments`, base))) ?? [];

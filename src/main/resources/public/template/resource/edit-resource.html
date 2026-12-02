@@ -115,9 +115,9 @@
 				<div style="font-style: italic; color: #767676;"><i18n>rbs.resource.edit.requires_key.hint</i18n></div>
 			</div>
 		</div>
-		<!-- Réservation groupée (salle uniquement) : réserver la salle réserve aussi le matériel mobile qui lui est
-		     affecté depuis la fiche du matériel. Ex. : salle 12 avec 2 vidéoprojecteurs affectés, réservée mardi
-		     8 h-10 h : les deux vidéoprojecteurs le sont aussi. Désactivée par défaut. -->
+		<!-- Réservation groupée (salle uniquement) : réserver la salle réserve aussi le matériel mobile qui y est
+		     rangé (lieu de rangement renseigné depuis la fiche du matériel). Ex. : chariot de 15 ordinateurs rangé en salle
+		     info 2, salle réservée mardi 8 h-10 h : le chariot l'est aussi. Désactivée par défaut. -->
 		<div class="row" ng-if="!editedResource.is_mobile">
 			<label class="three cell"></label>
 			<div class="nine cell">
@@ -127,8 +127,8 @@
 			</div>
 		</div>
 
-		<!-- Lien entre les écrans : la case ci-dessus se règle ici, le matériel se rattache depuis SA fiche.
-		     Ex. : salle 12 + 2 vidéoprojecteurs rattachés, réservée mardi 8 h-10 h : les deux le sont aussi. -->
+		<!-- Lien entre les écrans : la case ci-dessus se règle ici, le lieu de rangement se renseigne depuis la fiche du MATÉRIEL.
+		     Ex. : chariot de 15 ordinateurs rangé en salle info 2, salle réservée mardi 8 h-10 h : le chariot l'est aussi. -->
 		<div class="row" ng-if="!editedResource.is_mobile">
 			<label class="three cell"></label>
 			<div class="nine cell" id="bundle-link" style="border: 1px solid #d9d9d9; border-radius: 6px; padding: 12px;">
@@ -183,7 +183,7 @@
 			</div>
 		</div>
 
-		<!-- Affectation (matériel mobile uniquement) : uniquement disponible après le premier
+		<!-- Lieu de rangement (matériel mobile uniquement) : uniquement disponible après le premier
 		     enregistrement (resourceId requis, cf. loadAssignments/saveAssignments). Purement
 		     informatif, n'impacte jamais les réservations — cf. mémoire
 		     rbs-affectation-materiel-mobile-salle. -->
