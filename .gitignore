@@ -48,3 +48,12 @@ rev-manifest.json
 target
 dependency-reduced-pom.xml
 package-lock.json
+
+# Sorties du build React (frontend/) : noms empreintés, copiées à plat dans public/ par build.sh et la CI
+/src/main/resources/public/*
+!/src/main/resources/public/css/
+!/src/main/resources/public/img/
+!/src/main/resources/public/js/
+!/src/main/resources/public/sass/
+!/src/main/resources/public/template/
+!/src/main/resources/public/ts/

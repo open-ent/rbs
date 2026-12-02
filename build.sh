@@ -42,8 +42,12 @@ buildReact () {
       corepack pnpm build || exit 1
       ls dist/public/*.js >/dev/null 2>&1 || { echo "[buildReact] aucun bundle dans dist/public : build React invalide"; exit 1; }
     ) || { echo "[buildReact] ÉCHEC ($fe)"; exit 1; }
-    mkdir -p "$dir/src/main/resources/public"
+    mkdir -p "$dir/src/main/resources/public" "$dir/src/main/resources/view"
+    # Noms empreintés : sans purge, chaque build s'ajoute aux précédents dans le jar.
+    find "$dir/src/main/resources/public" -maxdepth 1 -type f -delete
     cp -r "$fe/dist/public/." "$dir/src/main/resources/public/"
+    # Vue GÉNÉRÉE par Vite (elle seule connaît les noms empreintés) : copiée APRÈS gulp (view-src -> view).
+    cp "$fe/dist/index.html" "$dir/src/main/resources/view/rbs-react.html"
   done
 }
 

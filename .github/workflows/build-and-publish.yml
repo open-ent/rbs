@@ -68,8 +68,11 @@ jobs:
           node scripts/refresh-open-ent-lock.mjs
           pnpm install --no-frozen-lockfile
           pnpm build
-          mkdir -p ../src/main/resources/public
+          mkdir -p ../src/main/resources/public ../src/main/resources/view
+          find ../src/main/resources/public -maxdepth 1 -type f -delete
           cp -r dist/public/. ../src/main/resources/public/
+          # Vue React GÉNÉRÉE par Vite (noms empreintés) : copiée APRÈS l'étape view-src -> view.
+          cp dist/index.html ../src/main/resources/view/rbs-react.html
 
       # Le module ne sert plus que l'IHM React (rbs-react.html) ; les vues AngularJS restent
       # construites (admin, behaviours). On echoue ICI plutot qu'au runtime si une sortie manque.
@@ -77,8 +80,10 @@ jobs:
         run: |
           test -f src/main/resources/view/rbs.html           || { echo "::error::view/rbs.html manquant (IHM AngularJS)"; exit 1; }
           test -f src/main/resources/view/rbs-react.html     || { echo "::error::view/rbs-react.html manquant (IHM React)"; exit 1; }
-          test -f src/main/resources/public/index.js         || { echo "::error::public/index.js manquant (bundle React)"; exit 1; }
-          test -f src/main/resources/public/index.css        || { echo "::error::public/index.css manquant (feuille de style React)"; exit 1; }
+          ls src/main/resources/public/index-*.js  >/dev/null 2>&1 || { echo "::error::public/index-*.js manquant (bundle React)"; exit 1; }
+          ls src/main/resources/public/index-*.css >/dev/null 2>&1 || { echo "::error::public/index-*.css manquant (feuille de style React)"; exit 1; }
+          ENTRY="$(grep -oE 'index-[A-Za-z0-9_-]+\.js' src/main/resources/view/rbs-react.html | head -1)"
+          test -n "$ENTRY" -a -f "src/main/resources/public/$ENTRY" || { echo "::error::rbs-react.html ne référence pas un bundle présent"; exit 1; }
           test -f src/main/resources/public/js/behaviours.js || { echo "::error::public/js/behaviours.js manquant (behaviours AngularJS)"; exit 1; }
 
       - name: Upload frontend assets

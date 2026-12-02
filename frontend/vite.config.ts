@@ -20,7 +20,7 @@ const stripRuntimeThemeCssImport = (): Plugin => ({
 });
 
 export default defineConfig(({ mode }) => ({
-  // Servi sous /rbs par entcore (cf. view/rbs-react.html -> /rbs/public/index.js)
+  // Servi sous /rbs par entcore (vue view/rbs-react.html générée depuis frontend/index.html)
   base: mode === 'production' ? '/rbs' : '',
   resolve: {
     dedupe: [
@@ -39,13 +39,14 @@ export default defineConfig(({ mode }) => ({
     assetsDir: 'public',
     rollupOptions: {
       output: {
-        // Noms stables → la vue backend référence des chemins fixes.
-        entryFileNames: 'public/index.js',
-        chunkFileNames: 'public/[name].js',
-        assetFileNames: (info) =>
-          info.name && info.name.endsWith('.css')
-            ? 'public/index.css'
-            : 'public/[name]-[hash][extname]',
+        // Tout porte une empreinte de contenu, entrée comprise (convention calendar, blog, wiki).
+        // La vue n'est pas écrite à la main : Vite la génère (dist/index.html -> view/rbs-react.html)
+        // avec les bons noms. Un `?v=` sur une entrée à nom fixe ne suffirait pas : les morceaux
+        // différés importent `./index.js` SANS la requête, le navigateur charge alors l'entrée sous
+        // deux adresses et l'import échoue ; et les morceaux à nom fixe resteraient en cache.
+        entryFileNames: 'public/[name]-[hash].js',
+        chunkFileNames: 'public/[name]-[hash].js',
+        assetFileNames: 'public/[name]-[hash][extname]',
       },
     },
   },
