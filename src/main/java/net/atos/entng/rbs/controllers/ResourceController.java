@@ -177,6 +177,12 @@ public class ResourceController extends ControllerHelper {
 							if (!resource.getBoolean("is_mobile", false)) {
 								resource.put("quantity", 1);
 							}
+							// La réservation groupée « salle + matériel » n'a de sens que pour une salle : un
+							// matériel mobile ne réserve pas d'autre matériel (défense en profondeur côté serveur).
+							// Ex. : un chariot de tablettes ne peut pas porter l'option, la salle où il se trouve oui.
+							if (resource.getBoolean("is_mobile", false)) {
+								resource.put("bundle_equipment", false);
+							}
 							// equipmentIds n'est pas une colonne de rbs.resource (association séparée,
 							// cf. rbs.resource_equipment) : createResource/updateResource écrivent
 							// dynamiquement toute clé du JSON reçu comme colonne SQL, il faut donc
@@ -239,6 +245,12 @@ public class ResourceController extends ControllerHelper {
 							// serveur en plus du champ désactivé côté IHM (défense en profondeur).
 							if (!resource.getBoolean("is_mobile", false)) {
 								resource.put("quantity", 1);
+							}
+							// La réservation groupée « salle + matériel » n'a de sens que pour une salle : un
+							// matériel mobile ne réserve pas d'autre matériel (défense en profondeur côté serveur).
+							// Ex. : un chariot de tablettes ne peut pas porter l'option, la salle où il se trouve oui.
+							if (resource.getBoolean("is_mobile", false)) {
+								resource.put("bundle_equipment", false);
 							}
 
 							Handler<Either<String, JsonObject>> handler = new Handler<Either<String, JsonObject>>() {

@@ -53,6 +53,10 @@
 		"requires_key": {
 			"description": "Accès à la ressource nécessitant une clé",
 			"type": "boolean"
+		},
+		"bundle_equipment": {
+			"description": "Salle : réserver aussi le matériel mobile affecté à chaque réservation",
+			"type": "boolean"
 		}
 	},
 	"required": [

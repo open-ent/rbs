@@ -219,7 +219,7 @@ public class ResourceServiceSqlImpl extends SqlCrudService implements ResourceSe
 	 */
 	@Override
 	public void getDelaysAndTypeProperties(long resourceId, Handler<Either<String, JsonObject>> handler) {
-		StringBuilder query = new StringBuilder("SELECT r.min_delay, r.max_delay, t.owner, t.school_id,");
+		StringBuilder query = new StringBuilder("SELECT r.min_delay, r.max_delay, r.bundle_equipment, t.owner, t.school_id,");
 
 		// Subquery to return managers
 		query.append(" (SELECT json_agg(DISTINCT ts.member_id) FROM rbs.resource_type_shares AS ts")

@@ -20,6 +20,11 @@ public class Resource {
 		this.json = resource;
 	}
 
+	/** Option de la salle : chaque réservation réserve aussi le matériel mobile affecté (désactivée par défaut). */
+	public boolean isBundleEquipment() {
+		return json.getBoolean("bundle_equipment", false);
+	}
+
 	public Optional<Long> getMaxDelayAsSeconds() {
 		return Optional.ofNullable(json.getLong("max_delay", null));
 	}

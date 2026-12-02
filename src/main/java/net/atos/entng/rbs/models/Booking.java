@@ -33,6 +33,11 @@ public class Booking {
 	public void setResource(Resource resource) {
 		this.resource = resource;
 	}
+
+	/** La salle réservée a l'option « réserver aussi le matériel affecté » (faux sans ressource connue). */
+	public boolean isBundleEquipment() {
+		return resource != null && resource.isBundleEquipment();
+	}
 	public void setSlots(Slots slots) {
 		this.slots = slots;
 	}

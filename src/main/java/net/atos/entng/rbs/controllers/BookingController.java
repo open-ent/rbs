@@ -245,10 +245,47 @@ public class BookingController extends ControllerHelper {
 					JsonObject error = new JsonObject().put("error", "rbs.booking.create.conflict");
 					renderJson(request, error, 409);
 				}
+			} else if (renderBundleEquipmentConflict(request, event.left().getValue())) {
+				return;
 			} else {
 				badRequest(request, event.left().getValue());
 			}
 		};
+	}
+
+	/**
+	 * Réservation groupée salle + matériel (cf. docs/bundle-salle-materiel.md) : si la base a annulé la transaction
+	 * parce qu'un matériel affecté n'est pas libre, répond 409 avec la liste des matériels, pour que l'écran dise
+	 * « la salle est libre, mais le vidéoprojecteur A est déjà réservé » plutôt qu'une erreur générique.
+	 *
+	 * @return true si l'erreur était de ce type (réponse envoyée)
+	 */
+	private boolean renderBundleEquipmentConflict(final HttpServerRequest request, final String errorMessage) {
+		final String equipment = extractBundleEquipmentNames(errorMessage);
+		if (equipment == null) {
+			return false;
+		}
+		renderJson(request, new JsonObject().put("error", "rbs.booking.bundle.equipment.unavailable")
+				.put("equipment", equipment), 409);
+		return true;
+	}
+
+	/**
+	 * Extrait les noms de matériel du message d'erreur PostgreSQL.
+	 * Ex. : « ERROR: rbs.bundle.equipment.unavailable:Vidéoprojecteur A, Vidéoprojecteur B\n  Where: ... »
+	 * donne « Vidéoprojecteur A, Vidéoprojecteur B ». Renvoie null si le message n'est pas de ce type.
+	 */
+	static String extractBundleEquipmentNames(final String errorMessage) {
+		final String marker = "rbs.bundle.equipment.unavailable:";
+		if (errorMessage == null || !errorMessage.contains(marker)) {
+			return null;
+		}
+		String names = errorMessage.substring(errorMessage.indexOf(marker) + marker.length());
+		final int lineEnd = names.indexOf('\n');
+		if (lineEnd >= 0) {
+			names = names.substring(0, lineEnd);
+		}
+		return names.trim();
 	}
 
 	private Handler<Either<String, JsonObject>> getBookingUpdateResponse(UserInfos user, HttpServerRequest request, boolean isCreation) {
@@ -262,6 +299,8 @@ public class BookingController extends ControllerHelper {
 					JsonObject error = new JsonObject().put("error", "rbs.booking.update.conflict");
 					renderJson(request, error, 409);
 				}
+			} else if (renderBundleEquipmentConflict(request, event.left().getValue())) {
+				return;
 			} else {
 				badRequest(request, event.left().getValue());
 			}

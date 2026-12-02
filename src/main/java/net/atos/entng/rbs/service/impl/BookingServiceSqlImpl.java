@@ -155,6 +155,20 @@ public class BookingServiceSqlImpl extends SqlCrudService implements BookingServ
 			statementsBuilder.prepared(statement.getString("query"), statement.getJsonArray("values"));
 		});
 
+		// Réservation groupée salle + matériel affecté (cf. docs/bundle-salle-materiel.md) : seulement si la
+		// salle a l'option active. Une réservation fille par matériel et par créneau, puis une garde qui annule
+		// toute la transaction si un matériel manque (tout ou rien). Ces statements viennent APRÈS les créations :
+		// l'indexation des résultats ci-dessous (refus, créations) n'est pas modifiée.
+		final boolean bundle = booking.isBundleEquipment();
+		if (bundle) {
+			booking.getSlots().forEach(slot -> {
+				JsonObject children = BookingBundleSql.createChildren(parseId(resourceId), user.getUserId(),
+						toSQLTimestamp(slot.getStartUTC()), toSQLTimestamp(slot.getEndUTC()));
+				statementsBuilder.prepared(children.getString("query"), children.getJsonArray("values"));
+			});
+			statementsBuilder.raw(BookingBundleSql.guardAllEquipmentBooked());
+		}
+
 		// Send queries to eventbus
 		Sql.getInstance().transaction(statementsBuilder.build(), event -> {
 			Either<String, JsonArray> result = SqlResult.validResults(event);
@@ -177,7 +191,9 @@ public class BookingServiceSqlImpl extends SqlCrudService implements BookingServ
 				// SQL (refus avant créations, nécessaire pour libérer la capacité avant le contrôle).
 				JsonArray refusedRows = new JsonArray();
 				JsonArray createdRows = new JsonArray();
-				for (int i = 0; i < statementsResults.size(); i++) {
+				// Au-delà des 2 x nbSlots premiers résultats : réservations filles du matériel et garde,
+				// volontairement absentes de la réponse (et donc des notifications).
+				for (int i = 0; i < Math.min(statementsResults.size(), 2 * nbSlots); i++) {
 					JsonArray statementRows = statementsResults.getJsonArray(i);
 					JsonArray target = (i < nbSlots) ? refusedRows : createdRows;
 					for (int j = 0; j < statementRows.size(); j++) {
@@ -482,7 +498,9 @@ public class BookingServiceSqlImpl extends SqlCrudService implements BookingServ
 				.append(" INNER JOIN rbs.booking AS b on b.resource_id = r.id").append(" WHERE b.id = ?)");
 		values.add(CREATED.status()).add(VALIDATED.status()).add(bId);
 
-		query.append(" WHERE id = ?").append(" AND resource_id = ?");
+		// Une réservation de matériel « fille » d'une réservation de salle suit la salle : elle ne se modifie
+		// pas seule (cf. docs/bundle-salle-materiel.md).
+		query.append(" WHERE id = ?").append(" AND resource_id = ?").append(" AND bundle_parent_id IS NULL");
 		values.add(bId).add(rId);
 
 		// Capacity check: update only if resource has room (excluding self)
@@ -509,6 +527,14 @@ public class BookingServiceSqlImpl extends SqlCrudService implements BookingServ
 				.add(booking.getBookingQuantity());
 
 		statementsBuilder.prepared(query.toString(), values);
+
+		// Les réservations de matériel rattachées à cette réservation de salle suivent ses horaires, son motif
+		// et son statut ; si un matériel n'est plus libre sur le nouveau créneau, la garde annule tout. Placé
+		// après la modification : l'index 1 lu par validUniqueResultHandler ne change pas. Sans matériel
+		// rattaché, l'UPDATE ne touche aucune ligne et la garde ne lève rien.
+		JsonObject children = BookingBundleSql.updateChildren(bId);
+		statementsBuilder.prepared(children.getString("query"), children.getJsonArray("values"));
+		statementsBuilder.raw(BookingBundleSql.guardChildrenFollowed(bId));
 
 		// Send queries to eventbus
 		Sql.getInstance().transaction(statementsBuilder.build(), validUniqueResultHandler(1, handler));
@@ -817,8 +843,10 @@ public class BookingServiceSqlImpl extends SqlCrudService implements BookingServ
 		}
 
 		StringBuilder processQuery = new StringBuilder();
+		// Le matériel réservé avec une salle (bundle_parent_id) suit la décision prise sur la salle : il ne se
+		// valide ni ne se refuse seul (cf. docs/bundle-salle-materiel.md).
 		processQuery.append("UPDATE rbs.booking").append(" SET ").append(sb).append("modified = NOW() ")
-				.append("WHERE id = ?").append(" AND resource_id = ? ");
+				.append("WHERE id = ?").append(" AND resource_id = ? AND bundle_parent_id IS NULL ");
 		processValues.add(bId).add(rId);
 
 		// Availability check: only when validating — prevent approving a conflicting booking
@@ -867,6 +895,12 @@ public class BookingServiceSqlImpl extends SqlCrudService implements BookingServ
 			concurrentValues.add(REFUSED.status()).add(rId).add(bId).add(CREATED.status()).add(bId).add(bId);
 			statementsBuilder.prepared(concurrentQuery.toString(), concurrentValues);
 		}
+
+		// 5. Le statut décidé pour la salle est reporté sur son matériel réservé avec elle (ex. salle refusée :
+		// les vidéoprojecteurs sont libérés). Dernier statement : le contrôleur lit les index 2 (réservation)
+		// et 3 (réservations concurrentes) ; ce statement n'a pas de RETURNING donc ne produit aucune ligne.
+		JsonObject cascade = BookingBundleSql.cascadeStatus(bId, newStatus, user.getUserId());
+		statementsBuilder.prepared(cascade.getString("query"), cascade.getJsonArray("values"));
 
 		// Send queries to event bus
 		Sql.getInstance().transaction(statementsBuilder.build(), validResultsHandler(handler));
