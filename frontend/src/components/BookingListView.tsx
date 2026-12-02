@@ -92,7 +92,15 @@ export function BookingListView({ bookings, keep, resourceName, colorOf, userId,
   const cells = (b: Booking, status: number, onClick: () => void) => (
     <>
       <td onClick={onClick}>{b.owner_name}</td>
-      <td onClick={onClick}>{resourceName(b)}</td>
+      <td onClick={onClick}>
+        {resourceName(b)}
+        {b.bundle_parent_id != null && (
+          // Matériel réservé avec une salle : il suit la salle, on l'indique plutôt que de le montrer comme une réservation isolée.
+          <small className="ml-8" style={{ fontStyle: 'italic', color: '#767676' }} title={t('rbs.booking.bundle.hint', { defaultValue: 'Ce matériel est réservé automatiquement avec la salle : il suit ses horaires et sa validation. Vous pouvez le libérer seul en supprimant cette ligne.' })}>
+            {t('rbs.booking.bundle.label', { defaultValue: 'Réservé avec la salle' })}
+          </small>
+        )}
+      </td>
       <td onClick={onClick}>{formatDateTime(b.start_date)}</td>
       <td onClick={onClick}>{formatDateTime(b.end_date)}</td>
       <td onClick={onClick}>

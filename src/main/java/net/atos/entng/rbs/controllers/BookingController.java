@@ -265,8 +265,11 @@ public class BookingController extends ControllerHelper {
 		if (equipment == null) {
 			return false;
 		}
-		renderJson(request, new JsonObject().put("error", "rbs.booking.bundle.equipment.unavailable")
-				.put("equipment", equipment), 409);
+		// Message déjà traduit (avec les noms) : les deux IHM affichent le champ « error » tel quel si ce n'est
+		// pas une clé i18n connue ; « equipment » reste disponible pour un affichage structuré.
+		final String message = i18n.translate("rbs.booking.bundle.equipment.unavailable", Renders.getHost(request),
+				I18n.acceptLanguage(request), equipment);
+		renderJson(request, new JsonObject().put("error", message).put("equipment", equipment), 409);
 		return true;
 	}
 

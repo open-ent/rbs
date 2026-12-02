@@ -1743,6 +1743,8 @@ export const RbsController: any = ng.controller('RbsController', ['$scope', 'Boo
         $scope.onIsMobileChanged = (): void => {
             if ($scope.editedResource.is_mobile) {
                 $scope.editedResource.capacity = null;
+                // Du matériel mobile ne réserve pas d'autre matériel : l'option des salles ne le concerne pas.
+                $scope.editedResource.bundle_equipment = false;
                 if ($scope.editedResource.equipment && $scope.editedResource.equipment.length) {
                     $scope.editedResource.equipment = [];
                     saveResourceEquipment();

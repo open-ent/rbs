@@ -38,6 +38,8 @@ export interface Resource {
   /** Matériel mobile (chariot, vidéoprojecteur) plutôt qu'une salle fixe. */
   is_mobile?: boolean;
   requires_key?: boolean;
+  /** Salle : réserver aussi le matériel mobile affecté (désactivée par défaut). */
+  bundle_equipment?: boolean;
   equipment?: Equipment[] | null;
   shared?: ShareEntry[];
 }
@@ -69,6 +71,8 @@ export interface Booking {
   is_periodic: boolean;
   /** Réservation mère de la série, pour une occurrence. */
   parent_booking_id?: number | null;
+  /** Matériel réservé automatiquement avec une salle : id de la réservation de la salle (cf. option « réserver aussi le matériel affecté »). */
+  bundle_parent_id?: number | null;
   /** Série : une semaine sur n, jours (bitstring, index 0 = dimanche), nombre d'occurrences (0/absent si fin par date). */
   periodicity?: number | null;
   days?: string | null;
@@ -144,6 +148,8 @@ export interface ResourceInput {
   capacity?: number | null;
   is_mobile?: boolean;
   requires_key?: boolean;
+  /** Salle : réserver aussi le matériel mobile affecté (désactivée par défaut). */
+  bundle_equipment?: boolean;
   equipmentIds?: number[];
 }
 

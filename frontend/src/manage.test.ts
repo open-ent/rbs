@@ -67,6 +67,16 @@ describe('formulaire de ressource', () => {
     const v = { ...initialValues(undefined, type), isMobile: true, quantity: 4, capacity: '28' };
     expect(resourceBody(v)).toMatchObject({ quantity: 4, capacity: null, is_mobile: true });
   });
+  it('réservation groupée : désactivée par défaut, reprise de la salle, jamais pour du matériel mobile', () => {
+    expect(initialValues(undefined, type).bundleEquipment).toBe(false);
+    expect(resourceBody(initialValues(undefined, type))).toMatchObject({ bundle_equipment: false });
+    const salle = { id: 1, name: 'Salle 12', validation: false, is_available: true, periodic_booking: true, quantity: 1, is_mobile: false, bundle_equipment: true } as unknown as Resource;
+    const v = initialValues(salle, type);
+    expect(v.bundleEquipment).toBe(true);
+    expect(resourceBody(v)).toMatchObject({ bundle_equipment: true });
+    // Une salle qui devient du matériel mobile perd l'option, même si la case était restée cochée.
+    expect(resourceBody({ ...v, isMobile: true })).toMatchObject({ bundle_equipment: false });
+  });
   it('capacité vide = null ; délais non cochés absents, cochés en secondes', () => {
     const v = { ...initialValues(undefined, type), capacity: ' ' };
     const b = resourceBody(v);

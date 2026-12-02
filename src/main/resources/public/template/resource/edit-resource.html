@@ -115,6 +115,17 @@
 				<div style="font-style: italic; color: #767676;"><i18n>rbs.resource.edit.requires_key.hint</i18n></div>
 			</div>
 		</div>
+		<!-- Réservation groupée (salle uniquement) : réserver la salle réserve aussi le matériel mobile qui lui est
+		     affecté depuis la fiche du matériel. Ex. : salle 12 avec 2 vidéoprojecteurs affectés, réservée mardi
+		     8 h-10 h : les deux vidéoprojecteurs le sont aussi. Désactivée par défaut. -->
+		<div class="row" ng-if="!editedResource.is_mobile">
+			<label class="three cell"></label>
+			<div class="nine cell">
+				<input type="checkbox" id="bundle-equipment" ng-model="editedResource.bundle_equipment" input-guard/>
+				<label for="bundle-equipment"><i18n>rbs.resource.edit.bundle_equipment.label</i18n></label>
+				<div style="font-style: italic; color: #767676;"><i18n>rbs.resource.edit.bundle_equipment.hint</i18n></div>
+			</div>
+		</div>
 
 		<!-- Capacity (salle uniquement) -->
 		<div class="row" ng-if="!editedResource.is_mobile">

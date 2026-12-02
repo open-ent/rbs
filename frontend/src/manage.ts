@@ -110,6 +110,8 @@ export interface ResourceValues {
   quantity: number;
   isMobile: boolean;
   requiresKey: boolean;
+  /** Salle : réserver aussi le matériel affecté. Ex. : salle 12 + 2 vidéoprojecteurs affectés. */
+  bundleEquipment: boolean;
   capacity: string;
   color: string;
   description: string;
@@ -129,6 +131,7 @@ export function initialValues(resource: Resource | undefined, type: Pick<Resourc
     quantity: resource?.quantity ?? 1,
     isMobile: !!resource?.is_mobile,
     requiresKey: !!resource?.requires_key,
+    bundleEquipment: !!resource?.bundle_equipment,
     capacity: resource?.capacity != null ? String(resource.capacity) : '',
     color: resource?.color ?? type.color ?? PALETTE[0],
     description: resource?.description ?? '',
@@ -152,6 +155,8 @@ export function resourceBody(v: ResourceValues, equipmentIds?: number[]): Resour
     capacity: v.isMobile ? null : capacity,
     is_mobile: v.isMobile,
     requires_key: v.requiresKey,
+    // Option des salles : jamais pour du matériel mobile (le serveur le force aussi).
+    bundle_equipment: !v.isMobile && v.bundleEquipment,
     ...(v.hasMinDelay ? { min_delay: daysToSeconds(v.minDays) } : {}),
     ...(v.hasMaxDelay ? { max_delay: daysToSeconds(v.maxDays) } : {}),
     // À la création seulement : une ressource existante passe par la route dédiée des équipements.

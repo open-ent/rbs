@@ -78,7 +78,10 @@
 			</td>
 			<td><i ng-if="booking.is_periodic" class="periodic-icon"></i></td>
 			<td ng-click="viewBooking(booking)">[[booking.owner_name]]</td>
-			<td ng-click="viewBooking(booking)">[[booking.resource.name]]</td>
+			<td ng-click="viewBooking(booking)">[[booking.resource.name]]
+				<!-- Matériel réservé automatiquement avec une salle : il suit la salle (horaires, validation). -->
+				<small ng-if="booking.bundle_parent_id" style="font-style: italic; color: #767676;" title="[[ lang.translate('rbs.booking.bundle.hint') ]]"><i18n>rbs.booking.bundle.label</i18n></small>
+			</td>
 			<td ng-click="viewBooking(booking)">[[formatMoment(booking.startMoment)]]</td>
 			<td ng-click="viewBooking(booking)">[[formatMoment(booking.endMoment)]]</td>
 			<td ng-click="viewBooking(booking)">

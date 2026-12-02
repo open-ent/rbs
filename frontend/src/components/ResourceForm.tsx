@@ -281,6 +281,7 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
           set('isMobile', v);
           if (v) {
             set('capacity', '');
+            set('bundleEquipment', false);
             if (equipment.length) void persistEquipment([]);
           } else set('quantity', 1);
         },
@@ -293,6 +294,17 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
         (v) => set('requiresKey', v),
         t('rbs.resource.edit.requires_key.hint', { defaultValue: "Prévient la personne qui réserve qu'elle devra se procurer une clé pour accéder à la ressource." }),
       )}
+      {!values.isMobile &&
+        check(
+          'rbs-rf-bundle',
+          t('rbs.resource.edit.bundle_equipment.label', { defaultValue: 'Réserver aussi le matériel affecté à cette salle' }),
+          values.bundleEquipment,
+          (v) => set('bundleEquipment', v),
+          t('rbs.resource.edit.bundle_equipment.hint', {
+            defaultValue:
+              "Quand quelqu'un réserve cette salle, le matériel mobile qui lui est affecté (vidéoprojecteur, chariot d'ordinateurs…) est réservé en même temps, sur le même créneau. Si l'un de ces matériels est déjà pris, la salle ne peut pas être réservée. Exemple : la salle 12 a deux vidéoprojecteurs affectés ; réserver la salle le mardi de 8 h à 10 h réserve aussi les deux. L'affectation se fait depuis la fiche du matériel. Ne s'applique pas aux réservations périodiques.",
+          }),
+        )}
 
       {!values.isMobile &&
         row(

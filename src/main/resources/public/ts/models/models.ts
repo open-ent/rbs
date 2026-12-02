@@ -498,7 +498,9 @@ Resource.prototype.toJSON = function () {
         quantity: this.quantity,
         capacity: (this.capacity === '' || this.capacity === undefined) ? null : this.capacity,
         is_mobile: !!this.is_mobile,
-        requires_key: !!this.requires_key
+        requires_key: !!this.requires_key,
+        // Option des salles seulement (le serveur la force aussi à faux pour du matériel mobile).
+        bundle_equipment: !this.is_mobile && !!this.bundle_equipment
     };
     // equipmentIds : uniquement à la création (pas d'id encore) — une ressource existante passe
     // par la route dédiée PUT /resource/:id/equipment (cf. controller.ts saveResourceEquipment),
