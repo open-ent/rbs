@@ -350,7 +350,7 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
         row(
           t('rbs.resource.edit.assignment.label', { defaultValue: 'Salle(s) où se trouve habituellement ce matériel' }),
           <div data-assignments>
-            {hint(t('rbs.resource.edit.assignment.hint', { defaultValue: 'Purement indicatif : réserver la salle ne réserve pas ce matériel, et inversement.' }))}
+            {hint(t('rbs.resource.edit.assignment.hint', { defaultValue: 'Purement indicatif : aide à retrouver ce matériel mobile. Si l'option « Réserver aussi le matériel affecté à cette salle » est cochée sur la salle, réserver la salle réserve aussi ce matériel ; sinon, les deux restent indépendants.' }))}
             {!editing ? (
               hint(t('rbs.resource.edit.assignment.blocked.new', { defaultValue: 'Disponible après le premier enregistrement de cette fiche.' }))
             ) : (

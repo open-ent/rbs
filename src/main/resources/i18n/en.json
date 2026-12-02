@@ -439,7 +439,7 @@
   "rbs.resource.edit.add.max_delay": "Add a maximum booking notice",
   "rbs.resource.edit.add.min_delay": "Add a minimum booking notice",
   "rbs.resource.edit.assignment.label": "Room(s) where this equipment is usually located",
-  "rbs.resource.edit.assignment.hint": "Purely indicative: helps locate this mobile equipment. Booking the room does not book this equipment, and vice versa — both remain independent.",
+  "rbs.resource.edit.assignment.hint": "Purely indicative: helps locate this mobile equipment. If the room has the option “Also book the equipment assigned to this room” enabled, booking the room also books this equipment; otherwise both remain independent.",
   "rbs.resource.edit.assignment.blocked.new": "Available after this sheet has been saved once.",
   "rbs.resource.edit.assignment.choose": "Assign to a room...",
   "rbs.resource.edit.assignment.save.error": "Unable to save this resource's assignment",
