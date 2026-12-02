@@ -1818,6 +1818,11 @@ export const RbsController: any = ng.controller('RbsController', ['$scope', 'Boo
             safeApply($scope);
         };
 
+        // Vrai si au moins une des salles choisies n'a pas la case « Réserver aussi le matériel affecté » :
+        // l'affectation y reste une simple indication (ex. : salle 12 décochée, vidéoprojecteur 1 non réservé avec elle).
+        $scope.hasAssignmentWithoutBundle = (): boolean =>
+            ($scope.currentAssignments || []).some((r: any) => !r.bundle_equipment);
+
         const saveAssignments = async (): Promise<void> => {
             const resourceId = $scope.editedResource && $scope.editedResource.id;
             if (!resourceId) { return; }

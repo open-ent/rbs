@@ -479,6 +479,8 @@ export const setResourceEquipment = async (resourceId: number, equipmentIds: num
 export interface AssignedResource {
   id: number;
   name: string;
+  /** Option « Réserver aussi le matériel affecté » de la salle (renvoyée par l'API pour chaque ressource liée). */
+  bundle_equipment?: boolean;
 }
 /** Salles de l'établissement où un matériel mobile peut être affecté (le matériel lui-même exclu). */
 export const getAssignmentCandidates = async (schoolId: string, excludeResourceId: number): Promise<AssignedResource[]> =>

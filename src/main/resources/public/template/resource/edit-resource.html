@@ -127,6 +127,25 @@
 			</div>
 		</div>
 
+		<!-- Lien entre les écrans : la case ci-dessus se règle ici, le matériel se rattache depuis SA fiche.
+		     Ex. : salle 12 + 2 vidéoprojecteurs rattachés, réservée mardi 8 h-10 h : les deux le sont aussi. -->
+		<div class="row" ng-if="!editedResource.is_mobile">
+			<label class="three cell"></label>
+			<div class="nine cell" id="bundle-link" style="border: 1px solid #d9d9d9; border-radius: 6px; padding: 12px;">
+				<strong><i18n>rbs.resource.edit.bundle_equipment.link.title</i18n></strong>
+				<div style="font-style: italic; color: #767676;"><i18n>rbs.resource.edit.bundle_equipment.link.how</i18n></div>
+				<div style="font-style: italic; color: #767676;"><i18n>rbs.resource.edit.bundle_equipment.link.example</i18n></div>
+				<div style="margin-top: 12px;"><strong><i18n>rbs.resource.edit.bundle_equipment.list.title</i18n></strong></div>
+				<div ng-if="!editedResource.id" style="font-style: italic; color: #767676;"><i18n>rbs.resource.edit.bundle_equipment.list.new</i18n></div>
+				<div ng-if="editedResource.id && currentAssignments.length === 0" id="bundle-empty" style="font-style: italic; color: #767676;"><i18n>rbs.resource.edit.bundle_equipment.list.empty</i18n></div>
+				<ul ng-if="editedResource.id && currentAssignments.length > 0" id="bundle-list">
+					<li ng-repeat="r in currentAssignments track by r.id">[[r.name]]</li>
+				</ul>
+				<div ng-if="editedResource.id && currentAssignments.length > 0 && editedResource.bundle_equipment" style="font-style: italic; color: #767676;"><i18n>rbs.resource.edit.bundle_equipment.list.on</i18n></div>
+				<div ng-if="editedResource.id && currentAssignments.length > 0 && !editedResource.bundle_equipment" style="font-style: italic; color: #767676;"><i18n>rbs.resource.edit.bundle_equipment.list.off</i18n></div>
+			</div>
+		</div>
+
 		<!-- Capacity (salle uniquement) -->
 		<div class="row" ng-if="!editedResource.is_mobile">
 			<label class="three cell"><i18n>rbs.resource.edit.capacity.label</i18n></label>
@@ -183,8 +202,10 @@
 						<option ng-repeat="r in assignmentCandidates" value="[[r.id]]">[[r.name]]</option>
 					</select>
 					<div class="select-blocks remove-margin-bottom">
-						<div ng-repeat="r in currentAssignments track by r.id" ng-click="removeAssignment(r.id)">[[r.name]]</div>
+						<div ng-repeat="r in currentAssignments track by r.id" ng-click="removeAssignment(r.id)">[[r.name]] —
+							<span ng-if="r.bundle_equipment"><i18n>rbs.resource.edit.assignment.bundle.on</i18n></span><span ng-if="!r.bundle_equipment"><i18n>rbs.resource.edit.assignment.bundle.off</i18n></span></div>
 					</div>
+					<div ng-if="hasAssignmentWithoutBundle()" style="font-style: italic; color: #767676; margin-top: 8px;"><i18n>rbs.resource.edit.assignment.bundle.help</i18n></div>
 				</div>
 			</div>
 		</div>
