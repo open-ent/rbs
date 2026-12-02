@@ -71,9 +71,8 @@ jobs:
           mkdir -p ../src/main/resources/public
           cp -r dist/public/. ../src/main/resources/public/
 
-      # Fat-mod « dual » : le module sert l'IHM AngularJS OU React selon la conf `frontend-ui`
-      # (override `?ui=react|angular`). Si une seule des deux est dans le jar, la moitie des URL
-      # rend un 500 en prod. On echoue donc ICI plutot qu'au runtime.
+      # Le module ne sert plus que l'IHM React (rbs-react.html) ; les vues AngularJS restent
+      # construites (admin, behaviours). On echoue ICI plutot qu'au runtime si une sortie manque.
       - name: Verify build outputs (IHM Angular + React)
         run: |
           test -f src/main/resources/view/rbs.html           || { echo "::error::view/rbs.html manquant (IHM AngularJS)"; exit 1; }
