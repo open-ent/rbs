@@ -48,6 +48,11 @@ jobs:
             node:26-alpine \
             sh -c "npm install --legacy-peer-deps && node_modules/gulp/bin/gulp.js build"
 
+      # Le conteneur Docker tourne en root : les dossiers qu'il crée (ex. view/) lui appartiennent
+      # et la copie de rbs-react.html ci-dessous échouait en « Permission denied ».
+      - name: Rendre les sorties du build Gulp à l'utilisateur du runner
+        run: sudo chown -R "$(id -u):$(id -g)" src/main/resources
+
       # [B] IHM React (vue *-react.html -> /<module>/public/index.js) : sous-projet Vite
       # frontend/ (Node 26), paquets prives @open-ent -> auth OPENENT_PACKAGES_TOKEN. La copie
       # dans resources/public est embarquee par l'upload frontend-assets ci-dessous (fat-mod complet).
