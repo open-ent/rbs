@@ -302,7 +302,7 @@ export function ResourceForm({ type: initialType, manageable, resource, structur
           (v) => set('bundleEquipment', v),
           t('rbs.resource.edit.bundle_equipment.hint', {
             defaultValue:
-              "Réserver cette salle réserve aussi le matériel mobile qui y est rangé (vidéoprojecteur, chariot d'ordinateurs…), sur le même créneau. Un matériel indisponible est ignoré. Ne s'applique pas aux réservations périodiques.",
+              "Réserver cette salle réserve aussi le matériel mobile qui y est rangé (vidéoprojecteur, chariot d'ordinateurs…), sur le même créneau. Un matériel marqué indisponible est laissé de côté ; un matériel déjà réservé à ce moment fait refuser la réservation de la salle. Ne s'applique pas aux réservations périodiques.",
           }),
         )}
 

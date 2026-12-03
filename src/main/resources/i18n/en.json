@@ -476,7 +476,7 @@
   "rbs.resource.edit.is_mobile.label": "This resource is mobile equipment, not a room",
   "rbs.resource.edit.is_mobile.hint": "Tick it for anything that can be carried around (a laptop trolley, a portable projector...). It hides \"Capacity\" and \"Equipment\", which only make sense for fixed rooms.",
   "rbs.resource.edit.bundle_equipment.label": "Also book the equipment stored in this room",
-  "rbs.resource.edit.bundle_equipment.hint": "Booking this room also books the mobile equipment stored in it (projector, laptop cart…), for the same slot. Unavailable equipment is ignored. Does not apply to recurring bookings.",
+  "rbs.resource.edit.bundle_equipment.hint": "Booking this room also books the mobile equipment stored in it (projector, laptop cart…), for the same slot. Equipment marked unavailable is left out; equipment already booked at that time makes the room booking fail. Does not apply to recurring bookings.",
   "rbs.resource.edit.bundle_equipment.link.title": "How to say which equipment is stored in this room",
   "rbs.resource.edit.bundle_equipment.link.how": "From the equipment's own sheet: tick “This resource is mobile equipment, not a room”, then pick this room in “Room(s) where this equipment is stored”.",
   "rbs.resource.edit.bundle_equipment.link.example": "Example: a cart of 15 laptops is stored in IT room 2. Booking IT room 2 on Tuesday from 8 to 10 am also books the cart. If the cart is already taken at that time, the room booking is refused and the cart is named.",

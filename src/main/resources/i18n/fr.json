@@ -476,7 +476,7 @@
   "rbs.resource.edit.is_mobile.label": "Cette ressource est du matériel mobile, pas une salle",
   "rbs.resource.edit.is_mobile.hint": "À cocher pour un objet transportable (chariot d'ordinateurs portables, vidéoprojecteur déplaçable...). Masque \"Capacité\" et \"Équipements\", qui ne concernent que les salles fixes.",
   "rbs.resource.edit.bundle_equipment.label": "Réserver aussi le matériel rangé dans cette salle",
-  "rbs.resource.edit.bundle_equipment.hint": "Réserver cette salle réserve aussi le matériel mobile qui y est rangé (vidéoprojecteur, chariot d'ordinateurs…), sur le même créneau. Un matériel indisponible est ignoré. Ne s'applique pas aux réservations périodiques.",
+  "rbs.resource.edit.bundle_equipment.hint": "Réserver cette salle réserve aussi le matériel mobile qui y est rangé (vidéoprojecteur, chariot d'ordinateurs…), sur le même créneau. Un matériel marqué indisponible est laissé de côté ; un matériel déjà réservé à ce moment fait refuser la réservation de la salle. Ne s'applique pas aux réservations périodiques.",
   "rbs.resource.edit.bundle_equipment.link.title": "Comment indiquer le matériel rangé dans cette salle",
   "rbs.resource.edit.bundle_equipment.link.how": "Depuis la fiche du matériel : cochez « Cette ressource est du matériel mobile, pas une salle », puis choisissez cette salle dans « Salle(s) où ce matériel est rangé ».",
   "rbs.resource.edit.bundle_equipment.link.example": "Exemple : un chariot de 15 ordinateurs est rangé en salle info 2. Réserver la salle info 2 le mardi de 8 h à 10 h réserve aussi le chariot. Si le chariot est déjà pris à ce moment-là, la réservation de la salle est refusée et le chariot est nommé.",
