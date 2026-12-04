@@ -21,6 +21,8 @@ export function RoomSchedule() {
   const types = useQuery({ queryKey: ['rbs', 'types'], queryFn: api.getTypes });
   const resources = useQuery({ queryKey: ['rbs', 'resources'], queryFn: api.getResources });
 
+  /** 0 : aucun type choisi ; -1 : tous les types. */
+  const ALL_TYPES = -1;
   const [typeId, setTypeId] = useState(0);
   const [resourceChoice, setResourceChoice] = useState<'ALL' | number>('ALL');
   const [mode, setMode] = useState<ScheduleMode>('week');
@@ -33,14 +35,14 @@ export function RoomSchedule() {
     const ids = new Set((resources.data ?? []).map((r) => r.type_id));
     return (types.data ?? []).filter((x) => ids.has(x.id)).sort((a, b) => a.name.localeCompare(b.name));
   }, [types.data, resources.data]);
-  const ofType = useMemo(() => (resources.data ?? []).filter((r) => r.type_id === typeId).sort((a, b) => a.name.localeCompare(b.name)), [resources.data, typeId]);
+  const ofType = useMemo(() => (resources.data ?? []).filter((r) => typeId === ALL_TYPES || r.type_id === typeId).sort((a, b) => a.name.localeCompare(b.name)), [resources.data, typeId]);
   const targets = resourceChoice === 'ALL' ? ofType : ofType.filter((r) => r.id === resourceChoice);
   const range = scheduleRange(mode, weekStart, picked);
 
   const labels = { edt: t('rbs.roomSchedule.source.edt', { defaultValue: 'Emploi du temps' }), rbs: t('rbs.roomSchedule.source.rbs', { defaultValue: 'Réservation' }) };
   const slotsQuery = useQuery({
     queryKey: ['rbs', 'room-schedule', typeId, resourceChoice, range.from, range.to],
-    enabled: !!typeId && targets.length > 0,
+    enabled: typeId !== 0 && targets.length > 0,
     queryFn: async () => {
       const perResource = await Promise.all(
         targets.map(async (r) => {
@@ -90,6 +92,7 @@ export function RoomSchedule() {
           <option value={0} disabled>
             {t('rbs.roomSchedule.pick.resource.placeholder', { defaultValue: '-- Sélectionner --' })}
           </option>
+          <option value={ALL_TYPES}>{t('rbs.roomSchedule.pick.type.all', { defaultValue: 'Tous les types' })}</option>
           {listedTypes.map((x) => (
             <option key={x.id} value={x.id}>
               {x.name}
@@ -97,13 +100,13 @@ export function RoomSchedule() {
           ))}
         </select>
       </div>
-      {typeId > 0 && (
+      {typeId !== 0 && (
         <div className="d-flex gap-12 mb-12 flex-wrap">
           <label htmlFor="rbs-rs-resource" style={{ minWidth: 200 }} className="mb-0">
             {t('rbs.roomSchedule.pick.resource', { defaultValue: 'Choisir une ressource' })}
           </label>
           <select id="rbs-rs-resource" className="form-select" style={{ maxWidth: 420 }} value={resourceChoice} onChange={(e) => setResourceChoice(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}>
-            <option value="ALL">{t('rbs.roomSchedule.pick.resource.all', { defaultValue: 'Toutes les ressources de ce type' })}</option>
+            <option value="ALL">{t('rbs.roomSchedule.pick.resource.all', { defaultValue: typeId === ALL_TYPES ? 'Toutes les ressources' : 'Toutes les ressources de ce type' })}</option>
             {ofType.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
@@ -112,7 +115,7 @@ export function RoomSchedule() {
           </select>
         </div>
       )}
-      {typeId > 0 && (
+      {typeId !== 0 && (
         <div className="d-flex align-items-center gap-12 mb-12 flex-wrap">
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => goWeek(-1)}>
             {t('rbs.roomSchedule.week.previous', { defaultValue: 'Semaine précédente' })}
@@ -136,7 +139,7 @@ export function RoomSchedule() {
           </label>
         </div>
       )}
-      {typeId > 0 && !slotsQuery.isLoading && slots.length === 0 && <p className="text-muted">{empty}</p>}
+      {typeId !== 0 && !slotsQuery.isLoading && slots.length === 0 && <p className="text-muted">{empty}</p>}
       {slots.length > 0 && (
         <table className="table table-sm" data-schedule-table>
           <tbody>
