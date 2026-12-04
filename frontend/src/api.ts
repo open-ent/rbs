@@ -297,6 +297,9 @@ export const getResourceBookingsBetween = async (resourceId: number, startAt: st
 export interface EdtCourse {
   startDate: string;
   endDate: string;
+  subject?: { name?: string };
+  classes?: string[];
+  groups?: string[];
 }
 export const getRoomConflicts = async (structureId: string, startAt: string, endAt: string, room: string): Promise<EdtCourse[]> =>
   json<EdtCourse[]>(await fetch(`/edt/structures/${structureId}/room-conflicts/${startAt}/${endAt}?room=${encodeURIComponent(room)}`, base));

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Booking } from './api';
+import { parseBackendDate } from './utils';
 import { scheduleRange, shiftWeek, toSlots, weekStartOf } from './roomSchedule';
 
 const booking = (id: number, status: number, h: number, reason = ''): Booking => ({ id, resource_id: 1, owner: 'u', booking_reason: reason, created: '', modified: '', start_date: new Date(2026, 9, 19, h).toISOString(), end_date: new Date(2026, 9, 19, h + 1).toISOString(), status, is_periodic: false, quantity: 1 });
@@ -16,6 +17,19 @@ describe('créneaux', () => {
     const mother = { ...booking(9, 2, 10, 'Série'), is_periodic: true, parent_booking_id: null };
     const child = { ...booking(10, 2, 10, 'Série'), parent_booking_id: 9 };
     expect(toSlots('S', [], [mother, child], labels).map((s) => s.label)).toEqual(['Série']);
+  });
+  it('le détail d\'un cours reprend sa matière et sa classe', () => {
+    const slots = toSlots('S', [{ startDate: '2026-10-19 08:00:00', endDate: '2026-10-19 09:00:00', subject: { name: 'PHYSIQUE-CHIMIE' }, classes: ['ULIS'] }], [], labels);
+    expect(slots.map((s) => s.label)).toEqual(['Emploi du temps : PHYSIQUE-CHIMIE — ULIS']);
+  });
+  it('un cours déjà réservé au même horaire n\'est pas compté deux fois', () => {
+    const b = booking(1, 2, 10, 'Cours de Maths');
+    const d = parseBackendDate(b.start_date);
+    const e = parseBackendDate(b.end_date);
+    const p = (n: number) => String(n).padStart(2, '0');
+    const local = (x: Date) => `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}:00`;
+    const slots = toSlots('S', [{ startDate: local(d), endDate: local(e) }], [b], labels);
+    expect(slots.map((s) => s.source)).toEqual(['rbs']);
   });
   it('sans cours ni réservation : aucun créneau', () => expect(toSlots('S', [], [], labels)).toEqual([]));
 });
