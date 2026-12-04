@@ -20,7 +20,7 @@ describe('créneaux', () => {
   });
   it('le détail d\'un cours reprend sa matière et sa classe', () => {
     const slots = toSlots('S', [{ startDate: '2026-10-19 08:00:00', endDate: '2026-10-19 09:00:00', subject: { name: 'PHYSIQUE-CHIMIE' }, classes: ['ULIS'] }], [], labels);
-    expect(slots.map((s) => s.label)).toEqual(['Emploi du temps : PHYSIQUE-CHIMIE — ULIS']);
+    expect(slots.map((s) => s.label)).toEqual(['PHYSIQUE-CHIMIE — ULIS']);
   });
   it('un cours déjà réservé au même horaire n\'est pas compté deux fois', () => {
     const b = booking(1, 2, 10, 'Cours de Maths');

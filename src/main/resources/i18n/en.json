@@ -322,6 +322,7 @@
   "rbs.roomSchedule.help": "See the slots already taken (timetable and bookings) before making a request.",
   "rbs.roomSchedule.legend": "“Timetable”: a timetable lesson that uses the resource, with no booking. “Booking”: a booking made in resource booking, accepted or pending. A lesson that has booked its room appears as a “Booking”.",
   "rbs.roomSchedule.pick.type.all": "All types",
+  "rbs.roomSchedule.pick.resource.all.types": "All resources",
   "rbs.roomSchedule.pick.type": "Pick a resource type",
   "rbs.roomSchedule.pick.resource": "Pick a resource",
   "rbs.roomSchedule.pick.resource.all": "Every resource of this type",

@@ -106,7 +106,7 @@ export function RoomSchedule() {
             {t('rbs.roomSchedule.pick.resource', { defaultValue: 'Choisir une ressource' })}
           </label>
           <select id="rbs-rs-resource" className="form-select" style={{ maxWidth: 420 }} value={resourceChoice} onChange={(e) => setResourceChoice(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}>
-            <option value="ALL">{t('rbs.roomSchedule.pick.resource.all', { defaultValue: typeId === ALL_TYPES ? 'Toutes les ressources' : 'Toutes les ressources de ce type' })}</option>
+            <option value="ALL">{typeId === ALL_TYPES ? t('rbs.roomSchedule.pick.resource.all.types', { defaultValue: 'Toutes les ressources' }) : t('rbs.roomSchedule.pick.resource.all', { defaultValue: 'Toutes les ressources de ce type' })}</option>
             {ofType.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
@@ -150,6 +150,7 @@ export function RoomSchedule() {
                 <td>
                   {hhmm(s.start)} - {hhmm(s.end)}
                 </td>
+                <td>{s.source === 'edt' ? labels.edt : labels.rbs}</td>
                 <td>{s.label}</td>
               </tr>
             ))}

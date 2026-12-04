@@ -13,11 +13,9 @@ export interface ScheduleSlot {
   resourceName: string;
 }
 
-/** Ex. « Emploi du temps : PHYSIQUE-CHIMIE — ULIS » ; « Emploi du temps » seul si le cours n'a ni matière ni classe. */
-const courseLabel = (c: EdtCourse, base: string): string => {
-  const detail = [c.subject?.name, [...(c.classes ?? []), ...(c.groups ?? [])].join(', ')].filter(Boolean).join(' — ');
-  return detail ? `${base} : ${detail}` : base;
-};
+/** Ex. « PHYSIQUE-CHIMIE — ULIS » ; « Emploi du temps » (libellé de la source) si le cours n'a ni matière ni classe. */
+const courseLabel = (c: EdtCourse, base: string): string =>
+  [c.subject?.name, [...(c.classes ?? []), ...(c.groups ?? [])].join(', ')].filter(Boolean).join(' — ') || base;
 
 /** « 2026-10-20 10:00:00 » (heure locale de l'emploi du temps) → Date. */
 const edtDate = (value: string): Date => new Date(value.replace(' ', 'T'));
