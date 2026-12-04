@@ -72,6 +72,7 @@ export function RoomSchedule() {
     <div data-room-schedule>
       <h2>{t('rbs.roomSchedule.title', { defaultValue: "Disponibilité d'une ressource" })}</h2>
       <p style={{ fontStyle: 'italic', color: '#767676' }}>{t('rbs.roomSchedule.help', { defaultValue: 'Consultez les créneaux déjà occupés (emploi du temps et réservations) avant de faire une demande.' })}</p>
+      <p style={{ color: '#767676' }}>{t('rbs.roomSchedule.legend', { defaultValue: "« Emploi du temps » : un cours de l'emploi du temps qui utilise la ressource, sans réservation. « Réservation » : une réservation faite dans la réservation de ressources, acceptée ou en attente. Un cours qui a réservé sa salle apparaît comme une « Réservation »." })}</p>
       <div className="d-flex gap-12 mb-12 flex-wrap">
         <label htmlFor="rbs-rs-type" style={{ minWidth: 200 }} className="mb-0">
           {t('rbs.roomSchedule.pick.type', { defaultValue: 'Choisir un type de ressource' })}

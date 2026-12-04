@@ -320,6 +320,7 @@
   "rbs.roomSchedule.check": "Vérifier les disponibilités de la ressource",
   "rbs.roomSchedule.title": "Disponibilité d'une ressource",
   "rbs.roomSchedule.help": "Consultez les créneaux déjà occupés (emploi du temps et réservations) avant de faire une demande.",
+  "rbs.roomSchedule.legend": "« Emploi du temps » : un cours de l'emploi du temps qui utilise la ressource, sans réservation. « Réservation » : une réservation faite dans la réservation de ressources, acceptée ou en attente. Un cours qui a réservé sa salle apparaît comme une « Réservation ».",
   "rbs.roomSchedule.pick.type": "Choisir un type de ressource",
   "rbs.roomSchedule.pick.resource": "Choisir une ressource",
   "rbs.roomSchedule.pick.resource.all": "Toutes les ressources de ce type",
