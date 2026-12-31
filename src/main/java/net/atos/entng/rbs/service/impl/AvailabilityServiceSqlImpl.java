@@ -110,7 +110,7 @@ public class AvailabilityServiceSqlImpl extends SqlCrudService implements Availa
 			params.add(Boolean.parseBoolean(deleteUnavailability));
 		}
 
-		query += "RETURNING id;";
+		query += " RETURNING id;";
 		Sql.getInstance().prepared(query, params, SqlResult.validResultHandler(handler));
 	}
 }
